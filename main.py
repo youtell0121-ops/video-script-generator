@@ -1,11 +1,14 @@
 import streamlit as st
+import os
+
 from utils import generate_script
 
 st.title("视频脚本生成器")
 
-with st.sidebar:
-    deepseek_api_key = st.text_input("请输入DeepSeek API密钥：", type="password")
-    st.markdown("[获取DeepSeek API密钥](https://platform.deepseek.com/api_keys)")
+try:
+    deepseek_api_key = st.secrets["DEEPSEEK_API_KEY"]
+except Exception:
+    deepseek_api_key = os.getenv("DEEPSEEK_API_KEY")
 
 subject = st.text_input("请输入视频的主题")
 video_length = st.number_input("请输入视频的大致时长（单位：分钟）",min_value=0.1,step=0.1)
@@ -14,7 +17,7 @@ creativity = st.slider("请输入视频脚步的创造力（数字小说明更�
 submit = st.button("生成脚步")
 
 if submit and not deepseek_api_key:
-    st.info("请输入你的Deepseek API密钥")
+    st.info("没有找到 DeepSeek API 密钥")
     st.stop()
 if submit and not subject:
     st.info("请输入视频的主题")
